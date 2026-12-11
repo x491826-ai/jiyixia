@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>记一下</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      background: #f5f6fa;
+      color: #253047;
+      max-width: 460px;
+      margin: 40px auto;
+      padding: 24px;
+    }
+
+    p { color: #687389; }
+
+    #taskInput {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      border: 1px solid #d9deea;
+      border-radius: 12px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: #5269ed;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 16px;
+      margin-top: 10px;
+      background: white;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    li input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-right: 10px;
+      vertical-align: middle;
+      accent-color: #5269ed;
+    }
+
+    li:has(input:checked) {
+      text-decoration: line-through;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <h1>记一下 ✍️</h1>
+  <p>想到的事，先放在这里。</p>
+
+  <input id="taskInput" type="text"
+         placeholder="有什么事需要记住？">
+  <button onclick="addTask()">记下来</button>
+
+  <ul id="taskList"></ul>
+
+  <button onclick="clearCompleted()">清除已完成</button>
+
+  <script>
+    const list = document.getElementById("taskList");
+    const input = document.getElementById("taskInput");
+
+    // 恢复之前保存的事项
+    list.innerHTML = localStorage.getItem("tasks") || "";
+
+    // 给旧事项也补上勾选框
+    list.querySelectorAll("li").forEach(function (item) {
+      if (!item.querySelector('input[type="checkbox"]')) {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        item.prepend(checkbox);
+      }
+    });
+
+    function saveTasks() {
+      localStorage.setItem("tasks", list.innerHTML);
+    }
+
+    function addTask() {
+      const text = input.value.trim();
+
+      if (text === "") {
+        alert("先写一件事吧");
+        return;
+      }
+
+      const item = document.createElement("li");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      item.appendChild(checkbox);
+      item.appendChild(document.createTextNode(" " + text));
+      list.appendChild(item);
+
+      saveTasks();
+      input.value = "";
+      input.focus();
+    }
+
+    list.addEventListener("change", function (event) {
+      const checkbox = event.target;
+
+      if (checkbox.type === "checkbox") {
+        if (checkbox.checked) {
+          checkbox.setAttribute("checked", "");
+        } else {
+          checkbox.removeAttribute("checked");
+        }
+        saveTasks();
+      }
+    });
+
+    function clearCompleted() {
+      const completed = list.querySelectorAll(
+        'input[type="checkbox"]:checked'
+      );
+
+      if (completed.length === 0) {
+        alert("还没有勾选已完成的事情");
+        return;
+      }
+
+      if (!confirm("确定清除已完成的事情吗？")) {
+        return;
+      }
+
+      completed.forEach(function (checkbox) {
+        checkbox.parentElement.remove();
+      });
+
+      saveTasks();
+    }
+
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.isComposing) {
+        addTask();
+      }
+    });
+  </script>
+</body>
+</html>
